@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DailySpender - AutoSave</title>
+<style>
+:root {
+    --bg-color: #f8f9fa;
+    --text-color: #212529;
+    --input-bg: #ffffff;
+    --button-bg: #007bff;
+    --button-text: #ffffff;
+    --delete-bg: #dc3545;
+    --item-bg: #ffffff;
+    --item-border: #dee2e6;
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+}
+[data-theme="dark"] {
+    --bg-color: #121212;
+    --text-color: #e9ecef;
+    --input-bg: #1e1e1e;
+    --button-bg: #0d6efd;
+    --button-text: #ffffff;
+    --delete-bg: #bb2d3b;
+    --item-bg: #2d2d2d;
+    --item-border: #495057;
+    --success-color: #198754;
+    --warning-color: #ffca2c;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    margin: 0;
+    padding: 20px;
+    transition: all 0.3s ease;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--button-bg);
+}
+
+.header h1 {
+    margin: 0;
+    color: var(--button-bg);
+    font-size: 2.2rem;
+}
+
+.theme-toggle {
+    background: var(--button-bg);
+    color: var(--button-text);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.05);
+}
+
+/* Input Section */
+.input-section {
+    background: var(--input-bg);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+}
+
+.input-group {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 600px) {
+    .input-group {
+        grid-template-columns: 1fr;
+    }
+}
+
+.input-field {
+    background: var(--bg-color);
+    color: var(--text-color);
+    border: 2px solid var(--item-border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+}
+
+.input-field:focus {
+    outline: none;
+    border-color: var(--button-bg);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+}
+
+.add-btn {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 25px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s;
+}
+
+.add-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+}
+
+/* Status Bar */
+.status-bar {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 12px;
+    background: rgba(0, 123, 255, 0.1);
+    border-radius: 8px;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.save-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--success-color);
+}
+
+.save-status.saving {
+    color: var(--warning-color);
+}
+
+.save-status.error {
+    color: var(--delete-bg);
+}
+
+/* Items List */
+.items-section {
+    background: var(--input-bg);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+}
+
+.section-title {
+    color: var(--button-bg);
+    margin-top: 0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.items-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.item-card {
+    display: grid;
+    grid-template-columns: 3fr 1fr auto;
+    gap: 15px;
+    align-items: center;
+    padding: 18px;
+    margin-bottom: 12px;
+    background: var(--item-bg);
+    border: 2px solid var(--item-border);
+    border-radius: 10px;
+    transition: all 0.3s;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.item-card:hover {
+    border-color: var(--button-bg);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.item-name {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.item-date {
+    font-size: 13px;
+    color: #6c757d;
+}
+
+.item-price {
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--success-color);
+    text-align: right;
+}
+
+.delete-btn {
+    background: var(--delete-bg);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.delete-btn:hover {
+    background: #c82333;
+    transform: scale(1.05);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    opacity: 0.5;
+}
+
+/* Summary Section */
+.summary-section {
+    background: var(--input-bg);
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--bg-color);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border: 2px solid var(--item-border);
+}
+
+.stat-value {
+    display: block;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--button-bg);
+    margin: 10px 0;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6c757d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 200px;
+}
+
+.export-btn {
+    background: #6f42c1;
+    color: white;
+}
+
+.export-btn:hover {
+    background: #5a32a3;
+    transform: translateY(-2px);
+}
+
+.clear-btn {
+    background: var(--warning-color);
+    color: #212529;
+}
+
+.clear-btn:hover {
+    background: #e0a800;
+    transform: translateY(-2px);
+}
+
+/* Auto-save indicator */
+.auto-save-indicator {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--success-color);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+.auto-save-indicator.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .item-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+    }
+    
+    .item-price {
+        text-align: center;
+    }
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <h1>💸 DailySpender</h1>
+        <button class="theme-toggle" id="themeBtn">
+            <i class="fas fa-moon"></i> Modo Escuro
+        </button>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section">
+        <div class="input-group">
+            <input type="text" class="input-field" id="itemName" 
+                   placeholder="O que você comprou?" maxlength="100">
+            <input type="number" class="input-field" id="itemPrice" 
+                   placeholder="R$ 0,00" min="0" step="0.01">
+            <button class="add-btn" id="addBtn">
+                <i class="fas fa-plus"></i> Adicionar
+            </button>
+        </div>
+        
+        <div class="status-bar">
+            <div class="save-status" id="saveStatus">
+                <i class="fas fa-check-circle"></i>
+                <span>Tudo salvo automaticamente</span>
+            </div>
+            <div style="color: #6c757d; font-size: 13px;">
+                <i class="fas fa-save"></i> Auto-save ativo
+            </div>
+        </div>
+    </div>
+
+    <!-- Items List -->
+    <div class="items-section">
+        <h2 class="section-title">
+            <i class="fas fa-shopping-cart"></i> Suas Compras
+            <span style="font-size: 14px; color: #6c757d; margin-left: auto;">
+                Total: <span id="totalCount">0</span> itens
+            </span>
+        </h2>
+        
+        <ul class="items-list" id="itemList">
+            <!-- Itens serão carregados aqui -->
+        </ul>
+    </div>
+
+    <!-- Summary Section -->
+    <div class="summary-section">
+        <h2 class="section-title">
+            <i class="fas fa-chart-bar"></i> Resumo Financeiro
+        </h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Hoje</span>
+                <span class="stat-value" id="dailyTotal">R$ 0,00</span>
+                <small>Gastos do dia</small>
+            </div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Este Mês</span>
+                <span class="stat-value" id="monthlyTotal">R$ 0,00</span>
+                <small>Gastos do mês</small>
+            </div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Este Ano</span>
+                <span class="stat-value" id="yearlyTotal">R$ 0,00</span>
+                <small>Gastos do ano</small>
+            </div>
+            
+            <div class="stat-card">
+                <span class="stat-label">Média Dia</span>
+                <span class="stat-value" id="dailyAverage">R$ 0,00</span>
+                <small>Por dia útil</small>
+            </div>
+        </div>
+        
+        <div class="actions">
+            <button class="action-btn export-btn" id="exportBtn">
+                <i class="fas fa-file-export"></i> Exportar Dados
+            </button>
+            <button class="action-btn clear-btn" id="clearBtn">
+                <i class="fas fa-trash-alt"></i> Limpar Tudo
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-save Indicator -->
+<div class="auto-save-indicator" id="autoSaveIndicator">
+    <i class="fas fa-save"></i>
+    <span>Salvando...</span>
+</div>
+
+<!-- Font Awesome Icons -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<script>
+// ================================
+// SISTEMA DE AUTO-SALVAMENTO
+// ================================
+
+class AutoSaveDailySpender {
+    constructor() {
+        // Configurações
+        this.STORAGE_KEY = 'dailySpenderData';
+        this.THEME_KEY = 'dailySpenderTheme';
+        this.SAVE_DELAY = 1000; // 1 segundo após alterações
+        this.BACKUP_KEY = 'dailySpenderBackup';
+        
+        // Estado do aplicativo
+        this.state = {
+            items: [],
+            lastSave: null,
+            isSaving: false,
+            saveQueue: null
+        };
+        
+        // Data atual
+        this.currentDate = new Date();
+        this.today = {
+            day: this.currentDate.getDate(),
+            month: this.currentDate.getMonth() + 1,
+            year: this.currentDate.getFullYear(),
+            formatted: this.formatDate(this.currentDate)
+        };
+        
+        // Inicialização
+        this.init();
+    }
+    
+    // ==================== INICIALIZAÇÃO ====================
+    init() {
+        this.loadAllData();
+        this.setupDOM();
+        this.setupEventListeners();
+        this.setupAutoSave();
+        this.setupBeforeUnload();
+        this.render();
+        this.showWelcome();
+    }
+    
+    // ==================== CARREGAMENTO DE DADOS ====================
+    loadAllData() {
+        try {
+            // Carrega dados principais
+            const savedData = localStorage.getItem(this.STORAGE_KEY);
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                this.state.items = Array.isArray(parsed) ? parsed : [];
+                console.log(`📂 Dados carregados: ${this.state.items.length} itens`);
+            }
+            
+            // Carrega tema
+            const savedTheme = localStorage.getItem(this.THEME_KEY) || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+            
+            // Carrega backup (se houver dados corrompidos)
+            this.checkBackup();
+            
+        } catch (error) {
+            console.error('❌ Erro ao carregar dados:', error);
+            this.restoreFromBackup();
+        }
+    }
+    
+    // ==================== AUTO-SALVAMENTO ====================
+    setupAutoSave() {
+        // Salva automaticamente quando há mudanças
+        this.debouncedSave = this.debounce(() => {
+            this.saveToStorage();
+        }, this.SAVE_DELAY);
+        
+        // Salva periodicamente (a cada 30 segundos) como segurança
+        setInterval(() => {
+            if (this.state.items.length > 0) {
+                this.createBackup();
+            }
+        }, 30000);
+    }
+    
+    setupBeforeUnload() {
+        // Garante salvamento quando o usuário sai da página
+        window.addEventListener('beforeunload', () => {
+            this.saveToStorage(true); // Força salvamento imediato
+            this.createBackup();
+        });
+        
+        // Salva quando a página fica visível novamente
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                this.loadAllData();
+                this.render();
+            }
+        });
+    }
+    
+    // ==================== MANIPULAÇÃO DE DADOS ====================
+    addItem(name, price) {
+        if (!name || !price || price <= 0) return false;
+        
+        const newItem = {
+            id: Date.now() + Math.random(), // ID único
+            name: name.trim(),
+            price: parseFloat(price),
+            date: {
+                day: this.today.day,
+                month: this.today.month,
+                year: this.today.year,
+                timestamp: Date.now(),
+                formatted: this.today.formatted
+            }
+        };
+        
+        this.state.items.unshift(newItem); // Adiciona no início
+        this.triggerAutoSave();
+        this.showAutoSaveIndicator();
+        return true;
+    }
+    
+    deleteItem(itemId) {
+        const initialLength = this.state.items.length;
+        this.state.items = this.state.items.filter(item => item.id !== itemId);
+        
+        if (this.state.items.length !== initialLength) {
+            this.triggerAutoSave();
+            this.showAutoSaveIndicator();
+            return true;
+        }
+        return false;
+    }
+    
+    clearAllItems() {
+        if (this.state.items.length === 0) return false;
+        
+        // Cria backup antes de limpar
+        this.createBackup();
+        this.state.items = [];
+        this.triggerAutoSave();
+        this.showAutoSaveIndicator();
+        return true;
+    }
+    
+    // ==================== CÁLCULOS ====================
+    calculateStats() {
+        const stats = {
+            daily: 0,
+            monthly: 0,
+            yearly: 0,
+            dailyAverage: 0,
+            itemCount: this.state.items.length
+        };
+        
+        // Contadores para dias/meses com gastos
+        const daysWithSpending = new Set();
+        const monthsWithSpending = new Set();
+        
+        this.state.items.forEach(item => {
+            const price = item.price;
+            
+            // Gastos do ano
+            if (item.date.year === this.today.year) {
+                stats.yearly += price;
+                
+                // Gastos do mês
+                if (item.date.month === this.today.month) {
+                    stats.monthly += price;
+                    monthsWithSpending.add(item.date.month);
+                    
+                    // Gastos do dia
+                    if (item.date.day === this.today.day) {
+                        stats.daily += price;
+                        daysWithSpending.add(item.date.day);
+                    }
+                }
+            }
+        });
+        
+        // Calcula médias
+        stats.dailyAverage = daysWithSpending.size > 0 
+            ? stats.daily / daysWithSpending.size 
+            : 0;
+            
+        return stats;
+    }
+    
+    // ==================== SALVAMENTO ====================
+    triggerAutoSave() {
+        this.debouncedSave();
+        this.updateSaveStatus('saving');
+    }
+    
+    saveToStorage(force = false) {
+        if (this.state.isSaving && !force) return;
+        
+        this.state.isSaving = true;
+        this.updateSaveStatus('saving');
+        
+        try {
+            // Salva dados principais
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state.items));
+            
+            // Salva timestamp do último salvamento
+            this.state.lastSave = Date.now();
+            localStorage.setItem('dailySpenderLastSave', this.state.lastSave.toString());
+            
+            // Cria backup
+            this.createBackup();
+            
+            this.state.isSaving = false;
+            this.updateSaveStatus('saved');
+            
+            console.log('💾 Dados salvos com sucesso');
+            
+        } catch (error) {
+            console.error('❌ Erro ao salvar:', error);
+            this.updateSaveStatus('error');
+            this.state.isSaving = false;
+        }
+    }
+    
+    createBackup() {
+        try {
+            const backup = {
+                items: this.state.items,
+                timestamp: Date.now(),
+                stats: this.calculateStats()
+            };
+            
+            localStorage.setItem(this.BACKUP_KEY, JSON.stringify(backup));
+        } catch (error) {
+            console.error('❌ Erro ao criar backup:', error);
+        }
+    }
+    
+    restoreFromBackup() {
+        try {
+            const backup = localStorage.getItem(this.BACKUP_KEY);
+            if (backup) {
+                const parsed = JSON.parse(backup);
+                this.state.items = parsed.items || [];
+                console.log('🔄 Dados restaurados do backup');
+                this.saveToStorage(true);
+                return true;
+            }
+        } catch (error) {
+            console.error('❌ Erro ao restaurar backup:', error);
+        }
+        return false;
+    }
+    
+    checkBackup() {
+        // Verifica se os dados principais estão corrompidos
+        try {
+            JSON.stringify(this.state.items);
+        } catch (error) {
+            console.warn('⚠️ Dados corrompidos, restaurando do backup...');
+            this.restoreFromBackup();
+        }
+    }
+    
+    // ==================== INTERFACE ====================
+    updateSaveStatus(status) {
+        const statusEl = document.getElementById('saveStatus');
+        if (!statusEl) return;
+        
+        let icon, text;
+        
+        switch(status) {
+            case 'saving':
+                icon = 'fas fa-sync-alt fa-spin';
+                text = 'Salvando...';
+                break;
+            case 'saved':
+                icon = 'fas fa-check-circle';
+                text = 'Tudo salvo';
+                break;
+            case 'error':
+                icon = 'fas fa-exclamation-triangle';
+                text = 'Erro ao salvar';
+                break;
+        }
+        
+        statusEl.innerHTML = `<i class="${icon}"></i> <span>${text}</span>`;
+        statusEl.className = `save-status ${status}`;
+    }
+    
+    showAutoSaveIndicator() {
+        const indicator = document.getElementById('autoSaveIndicator');
+        if (!indicator) return;
+        
+        indicator.classList.add('show');
+        indicator.innerHTML = '<i class="fas fa-save"></i> <span>Salvando automaticamente...</span>';
+        
+        setTimeout(() => {
+            indicator.classList.remove('show');
+        }, 2000);
+    }
+    
+    render() {
+        this.renderItems();
+        this.renderStats();
+        this.updateSaveStatus('saved');
+    }
+    
+    renderItems() {
+        const container = document.getElementById('itemList');
+        const countEl = document.getElementById('totalCount');
+        
+        if (!container || !countEl) return;
+        
+        if (this.state.items.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-shopping-basket"></i>
+                    <h3>Nenhuma compra registrada</h3>
+                    <p>Adicione sua primeira compra para começar!</p>
+                </div>
+            `;
+            countEl.textContent = '0';
+            return;
+        }
+        
+        countEl.textContent = this.state.items.length.toString();
+        
+        container.innerHTML = this.state.items.map(item => `
+            <li class="item-card">
+                <div class="item-info">
+                    <div class="item-name">${this.escapeHTML(item.name)}</div>
+                    <div class="item-date">
+                        <i class="far fa-calendar"></i> ${item.date.formatted}
+                    </div>
+                </div>
+                <div class="item-price">
+                    R$ ${item.price.toFixed(2)}
+                </div>
+                <button class="delete-btn" onclick="app.deleteItem(${item.id})" 
+                        title="Excluir esta compra">
+                    <i class="fas fa-trash"></i> Excluir
+                </button>
+            </li>
+        `).join('');
+    }
+    
+    renderStats() {
+        const stats = this.calculateStats();
+        
+        // Atualiza elementos
+        this.updateElement('dailyTotal', this.formatCurrency(stats.daily));
+        this.updateElement('monthlyTotal', this.formatCurrency(stats.monthly));
+        this.updateElement('yearlyTotal', this.formatCurrency(stats.yearly));
+        this.updateElement('dailyAverage', this.formatCurrency(stats.dailyAverage));
+    }
+    
+    // ==================== UTILIDADES ====================
+    formatCurrency(value) {
+        return new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(value);
+    }
+    
+    formatDate(date) {
+        return date.toLocaleDateString('pt-BR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+        });
+    }
+    
+    escapeHTML(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    updateElement(id, content) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = content;
+    }
+    
+    debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+    
+    // ==================== SETUP DOM ====================
+    setupDOM() {
+        // Inicializa elementos dinâmicos se necessário
+    }
+    
+    setupEventListeners() {
+        // Botão de adicionar
+        document.getElementById('addBtn').addEventListener('click', () => {
+            const name = document.getElementById('itemName').value;
+            const price = document.getElementById('itemPrice').value;
+            
+            if (this.addItem(name, price)) {
+                document.getElementById('itemName').value = '';
+                document.getElementById('itemPrice').value = '';
+                document.getElementById('itemName').focus();
+                this.render();
+            }
+        });
+        
+        // Enter para adicionar
+        document.getElementById('itemPrice').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('addBtn').click();
+            }
+        });
+        
+        // Tema
+        document.getElementById('themeBtn').addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.body.setAttribute('data-theme', newTheme);
+            localStorage.setItem(this.THEME_KEY, newTheme);
+            
+            const icon = newTheme === 'dark' ? 'fa-sun' : 'fa-moon';
+            const text = newTheme === 'dark' ? 'Modo Claro' : 'Modo Escuro';
+            
+            document.getElementById('themeBtn').innerHTML = 
+                `<i class="fas ${icon}"></i> ${text}`;
+        });
+        
+        // Limpar tudo
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (confirm('⚠️ Tem certeza que deseja apagar TODAS as compras?\nEsta ação não pode ser desfeita!')) {
+                if (this.clearAllItems()) {
+                    this.render();
+                    alert('✅ Todas as compras foram removidas!');
+                }
+            }
+        });
+        
+        // Exportar
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            this.exportData();
+        });
+    }
+    
+    // ==================== EXPORTAÇÃO ====================
+    exportData() {
+        const data = {
+            app: 'DailySpender',
+            version: '1.0',
+            exportDate: new Date().toISOString(),
+            items: this.state.items,
+            stats: this.calculateStats()
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], {
+            type: 'application/json'
+        });
+        
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `daily-spender-backup-${Date.now()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        alert('✅ Dados exportados com sucesso!');
+    }
+    
+    // ==================== MENSAGENS ====================
+    showWelcome() {
+        // Mostra última vez que os dados foram salvos
+        const lastSave = localStorage.getItem('dailySpenderLastSave');
+        if (lastSave) {
+            const lastSaveDate = new Date(parseInt(lastSave));
+            console.log(`👋 Bem-vindo de volta! Último salvamento: ${lastSaveDate.toLocaleString()}`);
+        } else {
+            console.log('👋 Bem-vindo ao DailySpender! Seus dados serão salvos automaticamente.');
+        }
+    }
+}
+
+// ================================
+// INICIALIZAÇÃO DO APLICATIVO
+// ================================
+
+let app;
+
+document.addEventListener('DOMContentLoaded', () => {
+    app = new AutoSaveDailySpender();
+    
+    // Torna o app global para acesso pelos botões
+    window.app = app;
+    
+    // Atualiza status periodicamente
+    setInterval(() => {
+        app.renderStats();
+    }, 5000);
+    
+    // Mostra que está tudo carregado
+    setTimeout(() => {
+        console.log('✅ DailySpender carregado e pronto!');
+    }, 1000);
+});
+
+// Salva quando a janela está sendo fechada
+window.addEventListener('pagehide', () => {
+    if (app) {
+        app.saveToStorage(true);
+    }
+});
+
+// Recupera dados se a página for recarregada
+if (performance.navigation.type === performance.navigation.TYPE_RELOAD) {
+    console.log('🔄 Página recarregada, restaurando dados...');
+}
+</script>
+</body>
+</html>
